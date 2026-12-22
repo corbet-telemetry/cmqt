@@ -34,7 +34,7 @@ pub struct Config {
     /// A topic's pending messages are written at the latest after this many seconds.
     #[serde(default = "d_flush")]
     pub flush_secs: u64,
-    /// Home directory whose files count (sites, logs, binaries).
+    /// Home directory whose files count (sites, logs, binaries). Defaults to `$HOME`.
     #[serde(default = "d_home")]
     pub home: String,
 }
@@ -54,7 +54,7 @@ fn d_flush() -> u64 {
     600
 }
 fn d_home() -> String {
-    "/home/richc".into()
+    std::env::var("HOME").unwrap_or_default()
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -195,6 +195,9 @@ fn lock() -> Option<std::sync::MutexGuard<'static, Keeper>> {
 
 /// Connect, create the tables, load the orders; start the periodic work.
 pub fn init(cfg: Config) -> Result<(), String> {
+    if cfg.home.is_empty() {
+        return Err("keep: set `home` (HOME is not set)".into());
+    }
     let pw = std::fs::read_to_string(&cfg.password_file)
         .map_err(|e| format!("keep password: {e}"))?
         .trim()
@@ -582,6 +585,11 @@ fn tick(cfg: &Config) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn home_defaults_to_the_accounts_home() {
+        assert_eq!(d_home(), std::env::var("HOME").unwrap_or_default());
+    }
 
     #[test]
     fn ceiling_levels() {
