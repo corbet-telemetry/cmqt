@@ -59,3 +59,6 @@ unpacked="$work/unpacked-web"
 mkdir "$unpacked"
 tar -xzf "$web" -C "$unpacked"
 if grep -r -a -q -E "$work|$cargo_home" "$unpacked"; then echo "a build path is left in the web archive" >&2; exit 1; fi
+
+# The status board's Worker, released as it is in the commit (it needs no build).
+install -m 0644 "$work/web/worker/status-page.mjs" "$CIDR_RELEASE_DIR/cmqt-status-page-v${CIDR_RELEASE_VERSION}.mjs"

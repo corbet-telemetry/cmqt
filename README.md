@@ -126,9 +126,10 @@ restart, public/internal separation and the read-only public ACL.
 
 ## Releases
 
-Each release is three files and a `SHA256SUMS` file on the forge's release page: `cmqt-v<version>-x86_64-unknown-linux-musl` (the relay,
+Each release is four files and a `SHA256SUMS` file on the forge's release page: `cmqt-v<version>-x86_64-unknown-linux-musl` (the relay,
 `cmqt flush` and `cmqt unseal`), `cmqt-server-v<version>-x86_64-unknown-linux-musl` and `cmqt-web-v<version>.tar.gz` (the web client's
-files, ready to serve). The binaries are static and need no libraries at run time: download them, compare the checksums, and run them
+files, ready to serve); `cmqt-status-page-v<version>.mjs` is the Cloudflare Worker that serves those files as assets and passes the
+board's WebSocket to the broker named in its `RELAY_MQTT` binding. The binaries are static and need no libraries at run time: download them, compare the checksums, and run them
 (`cmqt --version` and `cmqt-server --version` name the release). A release is built from the tagged commit by `.ci/release-build.sh`,
 only when one is dispatched.
 

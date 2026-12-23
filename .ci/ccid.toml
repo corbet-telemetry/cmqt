@@ -6,6 +6,11 @@ kind = "cargo"
 actions = ["fmt", "test", "clippy"]
 all_targets = true
 
+# The status board's Worker (web/worker), released beside the web client.
+[checks.worker]
+kind = "commands"
+commands = [["node", "--test", "web/worker/status-page.test.mjs"]]
+
 # The offline vendored build of the committed Cargo.lock (flake.nix): a stale lock fails here.
 [checks.native]
 kind = "nix"
@@ -17,7 +22,7 @@ render_schema = 3
 [jobs.verify]
 scheduler = "forgejo"
 runs_on = "linux"
-checks = ["rust", "native"]
+checks = ["rust", "native", "worker"]
 workflow = "ci"
 command = ["ccid:run-declared-checks"]
 
